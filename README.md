@@ -1,10 +1,10 @@
 # FieldSync: Field Service Operations Platform
 
 **Status**: Production  
-**Live at**: Irrigation Central (Lee's company, service management for 50+ field technicians)  
+**Live at**: Irrigation Central — regional agricultural irrigation service company  
 **Shipping since**: March 2026  
-**Scale**: Every service tech in the field, daily  
-**Metrics**: Daily admin per tech: 6 hours → 27 minutes. 4-month rollout to 100% adoption.  
+**Scale**: 17 active accounts — every field technician, service manager, and the office — in daily use  
+**Constraint**: Half the service routes have no LTE coverage. Offline-first was not optional.  
 **Stack**: React (web), Flutter (mobile), Firebase (backend), Offline-first sync
 
 ---
