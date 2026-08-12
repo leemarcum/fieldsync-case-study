@@ -3,7 +3,7 @@
 **Status**: Production  
 **Live at**: Irrigation Central — regional agricultural irrigation service company  
 **Shipping since**: March 2026  
-**Scale**: 17 active accounts — every field technician, service manager, and the office — in daily use  
+**Scale**: 17 active accounts in daily use, across four permission tiers (farmer / tech / office / manager)  
 **Constraint**: Half the service routes have no LTE coverage. Offline-first was not optional.  
 **Stack**: React (web), Flutter (mobile), Firebase (backend), Offline-first sync
 
@@ -120,7 +120,7 @@ Gamification wasn't intentional, but it became the reason techs started using th
 
 **Operator autonomy.** Before FieldSync, a tech's day was structured by the office's rate of paper processing. After FieldSync, a tech's day is structured by their own work. If they want to know what they've accomplished, they check the app, not the office bulletin board. That shift in autonomy changed how people related to the work.
 
-**Live decision-making.** The manager (me) used to make dispatch decisions at 6 AM based on yesterday's manual estimates. Now I make dispatch decisions at 2 PM based on live data — which routes are backed up, which tech is running ahead, who has capacity. That 1-2 hour latency drop made a real difference in utilization.
+**Live decision-making.** The manager (me) used to make dispatch decisions at 6 AM based on yesterday's manual estimates. Now I make them mid-day off live data — which routes are backed up, which tech is running ahead, who has capacity. Dispatch stopped being a guess made before the day started.
 
 **Operational transparency.** Every stakeholder can see the same data: techs see their productivity, managers see team utilization, office staff see sync status. Before FieldSync, each person was operating on partial information and hunches. Now it's all visible.
 
@@ -134,7 +134,7 @@ This is the project I'd showcase if you want to understand how I think about shi
 
 2. **Owned the technical and operational surface.** I built the software, but I also managed the rollout, trained the first users, debugged the first failures with someone on the phone. That's the FDE job in miniature.
 
-3. **Shipped incomplete instead of waiting for perfect.** The first version didn't have reporting. It had routes, work logging, and sync. That was enough to cut admin time by 60%. Reporting came three weeks later. Perfect feature set shipping in six months loses to good feature set shipping in three weeks.
+3. **Shipped incomplete instead of waiting for perfect.** The first version didn't have reporting. It had routes, work logging, and sync. That was enough to take the paper out of the loop. Reporting came later. Perfect feature set shipping in six months loses to good feature set shipping in three weeks.
 
 4. **Iterated on live feedback.** The 80-year-old shop manager story isn't a "we overcame resistance" anecdote. It's a story about recognizing that my solution created a problem for someone I needed to be on my side, and shipping the small thing that solved his problem. That's the difference between a tool that gets deployed and a tool that gets adopted.
 
@@ -142,11 +142,12 @@ This is the project I'd showcase if you want to understand how I think about shi
 
 ## Current state
 
-- **50+ field technicians** use this daily
-- **100% rollout** within four months of launch
-- **Zero data loss** in production (the offline-first design delivered on that promise)
+- **17 active accounts in daily use**, across four permission tiers (farmer / tech / office / manager)
+- **In production since March 2026**, across the service department's trucks
+- **Offline-first held up in the field** — the sync design was the whole reason this was viable on routes with no LTE
 - **Active feature development** (users ask for things, we ship them)
 - **Live integrations** with parts inventory, customer database, and billing system
+- **v2 in testing** — monolith refactored into 30+ modules behind a feature flag, zero-downtime cutover
 
 ---
 
