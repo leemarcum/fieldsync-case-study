@@ -1,7 +1,8 @@
 # FieldSync: Field Service Operations Platform
 
 **Status**: Production  
-**Live at**: Irrigation Central — regional agricultural irrigation service company  
+**Built by**: Lee Marcum, independently, at Hardluck Industries (my own controls and field-service firm)  
+**Deployed at**: Irrigation Central — regional agricultural irrigation service company, running a copy in production  
 **Shipping since**: March 2026  
 **Scale**: 17 active accounts in daily use, across four permission tiers (farmer / tech / office / manager)  
 **Constraint**: Half the service routes have no LTE coverage. Offline-first was not optional.  
@@ -11,7 +12,7 @@
 
 ## The Problem
 
-A service manager (me) was drowning in paperwork. Every field tech did their daily work — routing, repairs, customer signatures, time tracking — and at end of day it all lived on paper. A tech would hand in a clipboard, the office would spend 45 minutes hand-keying data into the system. On heavy weeks, that was six hours of admin per tech. It was a bottleneck, it was error-prone, and it meant technicians couldn't see what they'd accomplished because the data lived in the office, not in their hands.
+Field service runs on paper, and the paper drowns whoever manages it — which for years was me. Every field tech did their daily work — routing, repairs, customer signatures, time tracking — and at end of day it all lived on paper. A tech would hand in a clipboard, the office would spend 45 minutes hand-keying data into the system. On heavy weeks, that was six hours of admin per tech. It was a bottleneck, it was error-prone, and it meant technicians couldn't see what they'd accomplished because the data lived in the office, not in their hands.
 
 The constraint: half the service routes have no LTE coverage. Whatever solution I built had to work completely offline, then sync when connectivity returned.
 
@@ -19,11 +20,11 @@ The constraint: half the service routes have no LTE coverage. Whatever solution 
 
 ## Why I built it
 
-I was the person drowning. I could either:
-1. Complain about it and wait for "someone" to fix it
-2. Fix it myself
+I built FieldSync at Hardluck Industries, my own controls and field-service company — for my own operation, on my own time, on my own infrastructure. It was not commissioned by anyone.
 
-I picked option 2 because I understood the problem from both sides — I'd been a field tech for fifteen years and I was a manager trying to run the office. Most software people building field service tools are building for an audience they don't live with. I was building for myself.
+I could either complain about the paperwork and wait for "someone" to fix it, or fix it myself. I picked option 2 because I understood the problem from both sides — I'd been a field tech for fifteen years and I was running the office side of a service business. Most software people building field service tools are building for an audience they don't live with. I was building for myself.
+
+Later I took the service manager role at Irrigation Central and brought FieldSync with me as a tool to run my own desk. It spread from there. It is now the system their service department runs on.
 
 ---
 
@@ -71,7 +72,7 @@ Day one, every tech in the field got a tablet with FieldSync. Most of them were 
 
 So I built him a daily summary view that printed at end of shift. Same format. Same columns. Same filing system. The data came from the app now instead of hand-written notes, but the output was identical.
 
-He never became an evangelist for the app. But he stopped fighting it. And a year later, he asked me to put FieldSync on his own tablet so he could see live status of trucks, and to put a live dashboard on the breakroom TV.
+He never became an evangelist for the app. But he stopped fighting it. And some months later, he asked me to put FieldSync on his own tablet so he could see live status of trucks, and to put a live dashboard on the breakroom TV.
 
 The lesson: adoption failures aren't usually about the tech. They're about someone protecting something that matters to them that the tech appears to destroy. When you ship the thing that makes them feel like their way of doing it still matters, adoption flips.
 
@@ -153,11 +154,12 @@ This is the project I'd showcase if you want to understand how I think about shi
 
 ## Open source / IP
 
-The source code for FieldSync stays private — it's Irrigation Central's asset. But the patterns here (offline-first mobile + real-time web, conflict resolution at the device level, sync state as a first-class concept) are architecture patterns I'd deploy again. The tech (Firebase, Flutter, React) is all standard. The thinking is the reusable part.
+FieldSync is mine. I built it at my own company, before and independently of my employment at Irrigation Central, who run a copy under my permission. The source stays private — that's my call, not a client's. But the patterns here (offline-first mobile + real-time web, conflict resolution at the device level, sync state as a first-class concept) are architecture patterns I'd deploy again. The tech (Firebase, Flutter, React) is all standard. The thinking is the reusable part.
 
 ---
 
-**Built by:** Lee Marcum  
+**Built by:** Lee Marcum, at Hardluck Industries  
+**Owned by:** Lee Marcum  
 **First deployed:** March 2026  
-**Current production:** Irrigation Central  
+**Running in production at:** Irrigation Central  
 **Status:** Actively maintained, feature development ongoing
