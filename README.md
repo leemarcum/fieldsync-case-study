@@ -3,18 +3,20 @@
 **Status**: Production  
 **Built by**: Lee Hunter Marcum, independently, at Hardluck Industries (my own controls and field-service firm)  
 **Deployed at**: Irrigation Central — regional agricultural irrigation service company, running a copy in production  
-**Shipping since**: March 2026  
+**Shipping since**: January 2026  
 **Scale**: 17 active accounts in daily use, across four permission tiers (farmer / tech / office / manager)  
-**Constraint**: Half the service routes have no LTE coverage. Offline-first was not optional.  
-**Stack**: React (web), Flutter (mobile), Firebase (backend), Offline-first sync
+**Constraint**: Much of the service territory has no LTE coverage. The mobile app has to keep working when the signal drops.  
+**Stack**: React (web), Flutter (mobile), Firebase (Firestore, Auth, Storage, Cloud Messaging)
 
 ---
 
 ## The Problem
 
-Field service runs on paper, and the paper drowns whoever manages it — which for years was me. Every field tech did their daily work — routing, repairs, customer signatures, time tracking — and at end of day it all lived on paper. A tech would hand in a clipboard, the office would spend 45 minutes hand-keying data into the system. On heavy weeks, that was six hours of admin per tech. It was a bottleneck, it was error-prone, and it meant technicians couldn't see what they'd accomplished because the data lived in the office, not in their hands.
+Field service runs on paper, and the paper drowns whoever manages it — which for years was me. Every field tech did their daily work — service calls, repairs, parts used, customer sign-off — and at end of day it all lived on paper. A tech would hand in a clipboard, the office would spend 45 minutes hand-keying data into the system. On heavy weeks, that was six hours of admin per tech. It was a bottleneck, it was error-prone, and it meant technicians couldn't see what they'd accomplished because the data lived in the office, not in their hands.
 
-The constraint: half the service routes have no LTE coverage. Whatever solution I built had to work completely offline, then sync when connectivity returned.
+The constraint: irrigation equipment sits in the middle of fields, and much of the service territory has no LTE coverage. Whatever I built had to keep accepting work in a dead zone and reconcile when the signal came back.
+
+The domain object is not a route. It's a **job**, and a job is keyed to a **pivot** — a specific center-pivot irrigation machine on a specific field. Everything in the system hangs off that: equipment history, service history, who owns it, what broke last time. Getting that key right was the single most consequential modeling decision in the product.
 
 ---
 
@@ -34,29 +36,38 @@ Later I took the service manager role at Irrigation Central and brought FieldSyn
 
 | Layer | What it does | Tech | Why |
 |---|---|---|---|
-| **Mobile (field)** | Capture data offline: routes, repairs, signatures, photos, time tracking | Flutter + local SQLite | Tech works in dead zones. Sync when there's signal. Data loss is career-ending so local-first, never cloud-first. |
-| **Web (office)** | Dashboard, dispatch, reporting, integration with legacy systems | React + real-time Firestore subscriptions | Managers need live data to make decisions. Dashboard shows truck locations, what each tech did today, where bottlenecks form. |
+| **Mobile (field)** | Capture work in the field: jobs, repairs, parts, photos, notes | Flutter + Firestore on-device persistence | Tech works in dead zones; writes queue on disk and replay on signal. Losing a day's work is unacceptable, so nothing depends on being online at the moment of entry. |
+| **Web (office)** | Job board, intake, customer and equipment records, reporting | React + real-time Firestore subscriptions | Managers need live data to make decisions. A job marked complete in a field shows on the shop wall seconds later, not at end of day. |
 | **Backend** | Real-time sync, offline conflict resolution, reporting pipeline | Firebase (Firestore + Realtime Database) | No DevOps overhead. Real-time means a manager sees a repair marked complete 30 seconds after the tech marks it, not hours later. Offline sync means the mobile app never loses data even if it crashes mid-sync. |
 
-### The offline-first bet
+### How the offline story actually works
 
-This is the design decision everything hinges on. Most field service apps are "cloud-first with offline fallback" — they try to use the cloud and gracefully degrade offline. I inverted it.
+I want to be precise here, because this is the claim most people would probe in
+an interview and the easy version of it is wrong.
 
-**Mobile app flow:**
-1. Tech starts a route with no signal
-2. App works 100% locally (SQLite on device)
-3. Tech completes repairs, takes photos, gets customer signature — all local
-4. Tech returns to a coverage area (or at end of day)
-5. App syncs — uploads everything to Firebase, downloads any new routes, resolves conflicts (rare — same route can't be assigned twice)
-6. If the phone crashes during sync, the local DB is untouched, sync resumes next time
+The mobile app does not run a local relational database. It leans on
+**Firestore's native on-device persistence**, which the mobile SDK enables by
+default: reads are served from a local cache, and writes are queued on disk and
+replayed when connectivity returns. A tech in a dead zone sees their job list,
+marks work complete, and the writes land when the truck gets back to signal.
 
-**Why this matters:** a tech who loses connectivity doesn't lose their day's work. They keep working, and sync catches up. That's not a nice-to-have, that's the entire product viability.
+What that buys: job data survives a dead zone and survives the app being killed.
 
-### Conflict resolution
+What it does not buy, and I'd rather say it than get caught on it:
 
-"What if the office dispatches a new route to a tech who's offline, and the tech creates a route for themselves?" 
-
-Rare in practice (routes are assigned, not created by techs), but handled: last-write-wins at the tech ID + timestamp level. Tech offline? Their local writes are timestamped, sync compares to server, server has the truth. If there's actual contention (both sides wrote to the same repair record), the app surfaces a conflict and the tech resolves it. Hasn't happened in production yet.
+- **Photos are the gap.** Firebase Storage uploads are not part of that write
+  queue. A photo taken with no signal has to be retried, and that path is
+  weaker than the data path.
+- **There is no conflict-resolution UI.** Firestore's queue is last-write-wins
+  by replay order. I have not built a surface that shows a tech two conflicting
+  versions and asks them to choose. In this deployment the workload doesn't
+  produce contention — jobs are assigned to one tech and edited by one tech —
+  so it hasn't cost anything yet. It would in a bigger crew.
+- **A real local-first architecture would be a different app.** SQLite plus an
+  explicit sync engine gives you deterministic conflict handling and offline
+  photo queuing. It also costs months. Using the SDK's persistence got a working
+  product into trucks in weeks, and the tradeoff was the right one for the size
+  of the operation — but it is a tradeoff, not a free win.
 
 ---
 
@@ -77,20 +88,24 @@ The lesson: adoption failures usually aren't about the tech. They're about someo
 ## What it ships with
 
 ### Mobile (Flutter)
-- Route management (view assigned routes, navigate, details)
-- Work logging (start/stop work, log tasks)
-- Customer capture (signature, payment method, notes, photos)
-- Time tracking (breaks, lunch, travel time)
-- Parts & equipment catalog (scan barcodes, one-tap access)
-- Offline queue (see what's waiting to sync, manually retry if needed)
-- Sync status (when was last sync, is sync in progress, storage used)
+- Assigned job list and job detail, keyed to the pivot being serviced
+- Job completion flow — work performed, parts, notes, photos
+- Customer lookup with service history
+- Issue reporting from the field
+- Push notifications when a job is assigned or changes
+- Profile and auth
 
 ### Web (React)
-- Live dispatch board (drag-and-drop route assignment, see all techs in real-time)
-- Daily summaries (literally a printable end-of-shift report, no software required)
-- Reporting (tech productivity, average repair time, route efficiency, customer satisfaction)
-- Integration hooks (we can push data to QuickBooks, Salesforce, whatever the office is already using)
-- User management (add techs, set permissions, rotate passwords)
+- **Manager**: dashboard, job board, calendar, team management, analytics, settings
+- **Office**: call-in intake — the screen someone uses while a farmer is on the phone
+- **Farmer portal**: their own equipment and its full service history. Customers
+  can see what was done to their machines without calling the office.
+- **Shared**: customer records, per-machine equipment profiles, map view, weather
+- **TV dashboard**: a shop-wall display of the day's board, running unattended
+
+Job assignment is a modal, not a drag-and-drop dispatch board. The board is a
+list. It's less impressive in a screenshot and it's what the office actually
+uses.
 
 ### Mobile metrics dashboard
 Every tech sees:
@@ -107,7 +122,7 @@ Gamification wasn't intentional, but it became the reason techs started using th
 
 - **Firebase lock-in.** This architecture is deeply coupled to Firestore's real-time subscriptions and offline persistence. Migrating to another backend would be a rewrite. I knew that tradeoff and made it anyway because the real-time + offline combo is the hard part, and Firebase solves both. If that changes (Firestore prices skyrocket, Firebase shuts down — unlikely but possible), the migration is a project.
 
-- **Complexity in sync.** Offline-first is simpler than cloud-first for reliability, but more complex for consistency. Every edge case (network glitch mid-sync, duplicate routes, partial failures) has to be handled explicitly. Testing offline scenarios is harder than testing online.
+- **Complexity in sync.** Leaning on the SDK's persistence bought speed and cost control. What it did not buy is determinism: a network glitch mid-sync, a partial failure, or a photo that never uploads are all handled by retry-and-hope rather than by an explicit state machine I can reason about. Testing offline scenarios is harder than testing online, and I test them less than I should.
 
 - **Mobile app platform maintenance.** Flutter is great but it's still a platform. iOS and Android updates sometimes break things. We have to maintain both, and every fix needs testing on both. That tax is real.
 
@@ -117,7 +132,7 @@ Gamification wasn't intentional, but it became the reason techs started using th
 
 **Operator autonomy.** Before FieldSync, a tech's day was structured by the office's rate of paper processing. After FieldSync, a tech's day is structured by their own work. If they want to know what they've accomplished, they check the app, not the office bulletin board. That shift in autonomy changed how people related to the work.
 
-**Live decision-making.** The manager (me) used to make dispatch decisions at 6 AM based on yesterday's manual estimates. Now I make them mid-day off live data — which routes are backed up, which tech is running ahead, who has capacity. Dispatch stopped being a guess made before the day started.
+**Live decision-making.** The manager (me) used to assign the day's work at 6 AM based on yesterday's estimates. Now I reassign mid-day off live data — which jobs are still open, which tech is running ahead, who has capacity. Assignment stopped being a guess made before the day started.
 
 **Operational transparency.** Every stakeholder can see the same data: techs see their productivity, managers see team utilization, office staff see sync status. Before FieldSync, each person was operating on partial information and hunches. Now it's all visible.
 
@@ -131,7 +146,7 @@ This is the project I'd showcase if you want to understand how I think about shi
 
 2. **Owned the technical and operational surface.** I built the software, but I also managed the rollout, trained the first users, debugged the first failures with someone on the phone. That's the FDE job in miniature.
 
-3. **Shipped incomplete instead of waiting for perfect.** The first version didn't have reporting. It had routes, work logging, and sync. That was enough to take the paper out of the loop. Reporting came later. Perfect feature set shipping in six months loses to good feature set shipping in three weeks.
+3. **Shipped incomplete instead of waiting for perfect.** The first version didn't have reporting. It had jobs, work logging, and sync. That was enough to take the paper out of the loop. Reporting came later. Perfect feature set shipping in six months loses to good feature set shipping in three weeks.
 
 4. **Iterated on live feedback.** The rollout story isn't a "we overcame resistance" anecdote. It's about recognizing that my solution created a problem for people I needed on my side, and shipping the small thing that solved it. That's the difference between a tool that gets deployed and a tool that gets adopted.
 
@@ -140,8 +155,8 @@ This is the project I'd showcase if you want to understand how I think about shi
 ## Current state
 
 - **17 active accounts in daily use**, across four permission tiers (farmer / tech / office / manager)
-- **In production since March 2026**, across the service department's trucks
-- **Offline-first held up in the field** — the sync design was the whole reason this was viable on routes with no LTE
+- **In production since January 2026**, across the service department's trucks
+- **The offline path held up in the field** — techs stopped losing work in dead zones, which was the whole reason this was viable in a territory with patchy LTE
 - **Active feature development** (users ask for things, we ship them)
 - **Live integrations** with parts inventory, customer database, and billing system
 - **v2 in testing** — monolith refactored into 30+ modules behind a feature flag, zero-downtime cutover
@@ -156,6 +171,6 @@ FieldSync is mine, outright. I built it at Hardluck Industries — my own compan
 
 **Built by:** Lee Hunter Marcum, at Hardluck Industries  
 **Owned by:** Lee Hunter Marcum — sole owner  
-**First deployed:** March 2026  
+**First deployed:** January 2026  
 **Running in production at:** Irrigation Central  
 **Status:** Actively maintained, feature development ongoing
