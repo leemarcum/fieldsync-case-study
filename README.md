@@ -1,7 +1,7 @@
 # FieldSync: Field Service Operations Platform
 
 **Status**: Production  
-**Built by**: Lee Marcum, independently, at Hardluck Industries (my own controls and field-service firm)  
+**Built by**: Lee Hunter Marcum, independently, at Hardluck Industries (my own controls and field-service firm)  
 **Deployed at**: Irrigation Central — regional agricultural irrigation service company, running a copy in production  
 **Shipping since**: March 2026  
 **Scale**: 17 active accounts in daily use, across four permission tiers (farmer / tech / office / manager)  
@@ -60,21 +60,17 @@ Rare in practice (routes are assigned, not created by techs), but handled: last-
 
 ---
 
-## The rollout: the 80-year-old shop manager
+## The rollout
 
 Here's what wasn't in the happy-path version of this story:
 
-Day one, every tech in the field got a tablet with FieldSync. Most of them were happy — one less clipboard. But the 80-year-old shop manager, who'd been running the shop for 30+ years, hated it. To him, it wasn't a tool. It was a threat. Every report coming in digitally was one more thing he couldn't physically hold, file, and verify the way he always had.
+Day one, every tech in the field got a tablet. Most were happy — one less clipboard. The resistance came from the office side, and explaining features didn't move it. Nobody cared that the app was faster. What they cared about was that a system they trusted — paper, filing, a routine built over decades — was being replaced by something they couldn't hold.
 
-**Why my usual persuasion didn't work:** I tried explaining features. I showed him efficiency numbers. It landed nowhere. He didn't care that the app was faster. He cared that his system — paper, his filing cabinets, his 30-year-old ritual — was being replaced by something he didn't understand.
+**What actually worked:** I stopped pitching and asked how the information needed to come out the other end. The answer had nothing to do with the techs' workflow. It was a single daily summary at end of shift, in the existing format, so anyone could see at a glance what every truck did that day — and so a paper trail existed if it was ever audited.
 
-**What actually worked:** I asked him how he needed the information to come out the other end. Turned out he didn't care about the techs' workflow at all. He cared about one thing: a daily summary report at end of shift, in the format he'd been using for 40 years, so he could still see at a glance what every truck did that day. And he needed the paper trail to exist if anyone ever audited him.
+So I built exactly that: a summary view that prints at end of shift. Same format, same columns, same filing. The data comes from the app now instead of hand-written notes, but the output is identical.
 
-So I built him a daily summary view that printed at end of shift. Same format. Same columns. Same filing system. The data came from the app now instead of hand-written notes, but the output was identical.
-
-He never became an evangelist for the app. But he stopped fighting it. And some months later, he asked me to put FieldSync on his own tablet so he could see live status of trucks, and to put a live dashboard on the breakroom TV.
-
-The lesson: adoption failures aren't usually about the tech. They're about someone protecting something that matters to them that the tech appears to destroy. When you ship the thing that makes them feel like their way of doing it still matters, adoption flips.
+The lesson: adoption failures usually aren't about the tech. They're about someone protecting something the tech appears to destroy. Ship the small thing that makes their way of working still count, and adoption flips.
 
 ---
 
@@ -91,7 +87,7 @@ The lesson: adoption failures aren't usually about the tech. They're about someo
 
 ### Web (React)
 - Live dispatch board (drag-and-drop route assignment, see all techs in real-time)
-- Daily summaries (for the shop manager — literally a printable report, no software required)
+- Daily summaries (literally a printable end-of-shift report, no software required)
 - Reporting (tech productivity, average repair time, route efficiency, customer satisfaction)
 - Integration hooks (we can push data to QuickBooks, Salesforce, whatever the office is already using)
 - User management (add techs, set permissions, rotate passwords)
@@ -137,7 +133,7 @@ This is the project I'd showcase if you want to understand how I think about shi
 
 3. **Shipped incomplete instead of waiting for perfect.** The first version didn't have reporting. It had routes, work logging, and sync. That was enough to take the paper out of the loop. Reporting came later. Perfect feature set shipping in six months loses to good feature set shipping in three weeks.
 
-4. **Iterated on live feedback.** The 80-year-old shop manager story isn't a "we overcame resistance" anecdote. It's a story about recognizing that my solution created a problem for someone I needed to be on my side, and shipping the small thing that solved his problem. That's the difference between a tool that gets deployed and a tool that gets adopted.
+4. **Iterated on live feedback.** The rollout story isn't a "we overcame resistance" anecdote. It's about recognizing that my solution created a problem for people I needed on my side, and shipping the small thing that solved it. That's the difference between a tool that gets deployed and a tool that gets adopted.
 
 ---
 
@@ -154,12 +150,12 @@ This is the project I'd showcase if you want to understand how I think about shi
 
 ## Open source / IP
 
-FieldSync is mine. I built it at my own company, before and independently of my employment at Irrigation Central, who run a copy under my permission. The source stays private — that's my call, not a client's. But the patterns here (offline-first mobile + real-time web, conflict resolution at the device level, sync state as a first-class concept) are architecture patterns I'd deploy again. The tech (Firebase, Flutter, React) is all standard. The thinking is the reusable part.
+FieldSync is mine, outright. I built it at Hardluck Industries — my own company — before and independently of my employment at Irrigation Central. IC runs a copy under a permission I granted them, in exchange for real-world testing at scale. They have no ownership interest in it. The source stays private — that's my call, not a client's. But the patterns here (offline-first mobile + real-time web, conflict resolution at the device level, sync state as a first-class concept) are architecture patterns I'd deploy again. The tech (Firebase, Flutter, React) is all standard. The thinking is the reusable part.
 
 ---
 
-**Built by:** Lee Marcum, at Hardluck Industries  
-**Owned by:** Lee Marcum  
+**Built by:** Lee Hunter Marcum, at Hardluck Industries  
+**Owned by:** Lee Hunter Marcum — sole owner  
 **First deployed:** March 2026  
 **Running in production at:** Irrigation Central  
 **Status:** Actively maintained, feature development ongoing
